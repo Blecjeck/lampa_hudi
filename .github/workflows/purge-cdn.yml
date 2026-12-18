@@ -1,0 +1,19 @@
+name: Refresh Lampa plugin CDN
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'zvazheni-s5.js'
+      - '.github/workflows/purge-cdn.yml'
+  workflow_dispatch:
+permissions: {}
+jobs:
+  purge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Purge stable plugin URL
+        run: |
+          curl --fail --silent --show-error --max-time 30 \
+            'https://purge.jsdelivr.net/gh/Blecjeck/lampa_hudi@main/zvazheni-s5.js'
+          echo
