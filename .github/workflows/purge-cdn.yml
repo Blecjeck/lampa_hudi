@@ -7,13 +7,33 @@ on:
       - '.github/workflows/purge-cdn.yml'
   workflow_dispatch:
 permissions: {}
+concurrency:
+  group: lampa-plugin-cdn
+  cancel-in-progress: true
 jobs:
   purge:
     runs-on: ubuntu-latest
-    timeout-minutes: 2
+    timeout-minutes: 36
     steps:
-      - name: Purge stable plugin URL
+      - name: Refresh and verify stable plugin URL
+        shell: bash
         run: |
-          curl --fail --silent --show-error --max-time 30 \
-            'https://purge.jsdelivr.net/gh/Blecjeck/lampa_hudi@main/zvazheni-s5.js'
-          echo
+          set -euo pipefail
+          curl --fail --silent --show-error --retry 3 --max-time 30 \
+            "https://raw.githubusercontent.com/Blecjeck/lampa_hudi/${GITHUB_SHA}/zvazheni-s5.js" -o expected.js
+          for attempt in $(seq 0 30); do
+            if (( attempt % 15 == 0 )); then
+              curl --fail --silent --show-error --max-time 30 \
+                'https://purge.jsdelivr.net/gh/Blecjeck/lampa_hudi@main/zvazheni-s5.js' || true
+              echo
+            fi
+            if curl --fail --silent --show-error --max-time 15 \
+              'https://cdn.jsdelivr.net/gh/Blecjeck/lampa_hudi@main/zvazheni-s5.js' -o served.js && cmp -s expected.js served.js; then
+              echo "Stable URL serves the expected plugin."
+              exit 0
+            fi
+            echo "CDN still serves another revision (attempt $attempt)."
+            if (( attempt < 30 )); then sleep 60; fi
+          done
+          echo "CDN has not yet refreshed." >&2
+          exit 1
