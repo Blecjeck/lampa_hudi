@@ -1,0 +1,37 @@
+# Screen Cast - MediaMTX native server, Windows/macOS.
+# Replace the example with the TV IPv4 /32; leave localhost for testing.
+# Do NOT forward these ports to the Internet.
+authMethod: internal
+authInternalUsers:
+  - user: any
+    ips: ["127.0.0.1", "::1"]
+    permissions:
+      - action: publish
+        path: screen
+      - action: read
+        path: screen
+  - user: any
+    # Add your TV's actual IPv4 here. Safe default: loopback only.
+    ips: ["127.0.0.1"]
+    permissions:
+      - action: read
+        path: screen
+
+rtsp: false
+rtmp: false
+hls: false
+srt: false
+moq: false
+api: false
+metrics: false
+pprof: false
+playback: false
+webrtc: true
+webrtcAddress: :8889
+webrtcEncryption: false
+webrtcAllowOrigins: ["*"]
+webrtcLocalUDPAddress: :8189
+webrtcLocalTCPAddress: ""
+paths:
+  screen:
+    source: publisher
